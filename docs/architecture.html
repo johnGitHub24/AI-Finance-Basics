@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI Finance Basics - OOP 架構圖</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: "forest" });</script>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; padding: 20px; background: #f7f9fb; }
+        h1 { color: #215273; }
+        .card { background: #fff; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>AI Finance Basics - OOP 流程圖</h1>
+    <div class="card">
+        <div class="mermaid">
+            flowchart LR
+                subgraph Pipeline
+                    A[CLI 參數<br/>parse_args] --> B(DataLoader<br/>載入 CSV/Excel/JSON/API)
+                    B --> C(FinanceAnalyzer<br/>計算報酬/均線/波動)
+                    C --> D(Visualizer<br/>matplotlib/seaborn 繪圖)
+                    D --> E(ReportGenerator<br/>Markdown 報表)
+                end
+                B -->|回傳 DataFrame| C
+                C -->|統計摘要| E
+                D -->|圖檔路徑| E
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>類別互動說明</h2>
+        <ul>
+            <li><code>DataLoader</code>：封裝多來源資料讀取並統一輸出 pandas DataFrame。</li>
+            <li><code>FinanceAnalyzer</code>：計算日報酬、移動平均、20 日波動並回傳整理後資料。</li>
+            <li><code>Visualizer</code>：負責產出價格走勢與報酬分佈圖（PNG）。</li>
+            <li><code>ReportGenerator</code>：彙整統計與圖檔連結，輸出 Markdown 報表。</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>類別關係 (Mermaid)</h2>
+        <div class="mermaid">
+            classDiagram
+                class DataLoader {
+                    +load(source, ticker)
+                    -_load_csv(path)
+                    -_load_excel(path)
+                    -_load_json(path)
+                    -_load_api(ticker)
+                }
+                class FinanceAnalyzer {
+                    +enrich()
+                    +summary()
+                }
+                class Visualizer {
+                    +plot_price(df, filename)
+                    +plot_return_dist(df, filename)
+                }
+                class ReportGenerator {
+                    +build(summary, charts, source)
+                }
+                DataLoader --> FinanceAnalyzer : DataFrame
+                FinanceAnalyzer --> Visualizer : Enriched DF
+                Visualizer --> ReportGenerator : 圖檔路徑
+                FinanceAnalyzer --> ReportGenerator : 摘要指標
+        </div>
+    </div>
+</body>
+</html>
+
+
